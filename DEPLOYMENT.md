@@ -6,9 +6,21 @@ This project has two deployable parts:
 - `backend` — Node.js + Express API
 - MongoDB Atlas — database
 
-Recommended free/free-tier setup: **Vercel** for the frontend, **Render** for the backend, and **MongoDB Atlas** for the database.
+Recommended free/free-tier setup: **Render** for both the frontend (Static Site) and backend (Web Service), and **MongoDB Atlas** for the database. Vercel/Netlify also work for the frontend; SPA config files are included for those platforms.
 
 > Never commit `backend/.env` or `frontend/.env`. Set secrets in the hosting dashboards instead.
+
+## Current production deployment
+
+| Service | URL |
+|---|---|
+| Frontend (Render Static Site) | https://bengaluru-civic-connect-web.onrender.com |
+| Backend (Render Web Service) | https://bengaluru-civic-connect-api.onrender.com |
+| Health check | https://bengaluru-civic-connect-api.onrender.com/api/health |
+
+The backend service uses `https://bengaluru-civic-connect-web.onrender.com` as `CLIENT_URL` and the frontend uses `https://bengaluru-civic-connect-api.onrender.com` for `VITE_API_URL` / `VITE_SERVER_URL`.
+
+> Render free web services spin down after inactivity, so the first request after idle can take 30–60 seconds.
 
 ---
 

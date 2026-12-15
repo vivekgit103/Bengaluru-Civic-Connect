@@ -2,6 +2,16 @@
 
 **Bengaluru Civic Connect** is a full-stack MERN (MongoDB, Express.js, React, Node.js) smart civic grievance reporting and SLA tracking platform designed for Bengaluru citizens, department officials, and city administrators.
 
+## Live Deployment
+
+| Service | URL |
+|---|---|
+| Frontend | https://bengaluru-civic-connect-web.onrender.com |
+| Backend API | https://bengaluru-civic-connect-api.onrender.com |
+| Health Check | https://bengaluru-civic-connect-api.onrender.com/api/health |
+
+Deployment instructions are in [`DEPLOYMENT.md`](DEPLOYMENT.md).
+
 ---
 
 ## Key Features
