@@ -12,6 +12,10 @@ const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
+// Render (and most PaaS providers) terminate TLS at a reverse proxy.
+// Trust the first proxy hop so rate limiting uses the real client IP.
+app.set('trust proxy', 1);
+
 // Security headers (allow cross-origin loading of uploaded images from frontend dev server)
 app.use(
   helmet({

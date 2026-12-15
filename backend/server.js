@@ -1,4 +1,10 @@
 require('dotenv').config();
+const dns = require('dns');
+
+// Prefer IPv4 where available. Some hosts have broken IPv6 egress, which
+// causes outbound SMTP connections to hang until they time out.
+dns.setDefaultResultOrder('ipv4first');
+
 const app = require('./app');
 const connectDB = require('./config/db');
 const { startSlaCronJob } = require('./jobs/slaEscalationJob');
