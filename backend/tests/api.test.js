@@ -1,8 +1,8 @@
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'test-jwt-secret-key-for-civic-connect';
 
-// Keep auth tests deterministic even if the shell has real OAuth/SMTP credentials.
-for (const key of ['GOOGLE_CLIENT_ID', 'SMTP_HOST', 'SMTP_USER', 'SMTP_PASS']) {
+// Keep auth tests deterministic even if the shell has real OAuth or email credentials.
+for (const key of ['GOOGLE_CLIENT_ID', 'BREVO_API_KEY', 'SMTP_HOST', 'SMTP_USER', 'SMTP_PASS']) {
   delete process.env[key];
 }
 
@@ -449,5 +449,31 @@ test('5. Google citizen auth and email-code password reset', async () => {
   });
   assert.equal(newPassword.status, 200);
   assert.ok(newPassword.body.token);
+});
+
+test('6. Password reset delivers through Brevo with SMTP unconfigured', async (t) => {
+  const previousFrom = process.env.EMAIL_FROM;
+  process.env.BREVO_API_KEY = 'test-brevo-key';
+  process.env.EMAIL_FROM = 'Civic Connect <sender@example.test>';
+  t.after(() => {
+    delete process.env.BREVO_API_KEY;
+    if (previousFrom === undefined) delete process.env.EMAIL_FROM;
+    else process.env.EMAIL_FROM = previousFrom;
+  });
+
+  const send = t.mock.method(globalThis, 'fetch', async () => ({ ok: true }));
+  const response = await request(app)
+    .post('/api/auth/forgot-password')
+    .send({ email: 'citizen1@test.in' });
+
+  assert.equal(response.status, 200);
+  assert.equal(response.body.devCode, undefined);
+  assert.equal(send.mock.callCount(), 1);
+  const [url, options] = send.mock.calls[0].arguments;
+  assert.equal(url, 'https://api.brevo.com/v3/smtp/email');
+  const message = JSON.parse(options.body);
+  assert.deepEqual(message.sender, { name: 'Civic Connect', email: 'sender@example.test' });
+  assert.deepEqual(message.to, [{ email: 'citizen1@test.in' }]);
+  assert.match(message.textContent, /reset code is: \d{6}/);
 });
 

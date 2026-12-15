@@ -135,22 +135,19 @@ CLIENT_URL=https://bengaluru-civic-connect.vercel.app
 
 ## 4. Enable real forgot-password emails
 
-In production, the development reset-code box is disabled. SMTP must be configured or password reset cannot deliver a code.
+In production, password reset sends codes through the configured email provider.
+Use Brevo's HTTPS API on a free Render web service, which blocks outbound SMTP on ports 25, 465, and 587.
 
-Add these in Render:
+Create a Brevo API key with transactional email send permission and configure a verified sender.
+In the Render backend's **Environment** page, add:
 
 ```env
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_SECURE=false
-SMTP_USER=your-email@gmail.com
-SMTP_PASS=your-google-app-password
-EMAIL_FROM=Bengaluru Civic Connect <your-email@gmail.com>
+BREVO_API_KEY=your-brevo-api-key
+EMAIL_FROM=Bengaluru Civic Connect <verified-sender@example.com>
 ```
 
-For Gmail, enable 2-Step Verification and create an **App Password**. Do not use your normal Gmail password.
-
-You can also use another SMTP provider such as Resend, SendGrid, or Mailgun. Use that provider's SMTP host, port, username, and API key/password.
+Save and deploy the backend, then request a reset using a test account with an inbox you control.
+For local development or a host that permits SMTP, the `SMTP_*` settings in `backend/.env.example` are also supported.
 
 ---
 
@@ -173,7 +170,7 @@ You can also use another SMTP provider such as Resend, SendGrid, or Mailgun. Use
 | Google origin error | Add the deployed frontend origin to Authorized JavaScript origins and wait a few minutes. |
 | Atlas authentication failed | Correct `MONGO_URI`; URL-encode special characters in the password. |
 | Atlas connection timeout | Add the backend to Atlas **Network Access**. |
-| Password reset email missing | Configure SMTP; in production the code is not returned to the browser. |
+| Password reset email missing | Check `BREVO_API_KEY`, the verified `EMAIL_FROM` sender, and the Render and Brevo logs. |
 | Images disappear after restart | Configure Cloudinary or attach persistent storage to the backend. |
 | Backend slow on first request | Render free services spin down when idle; the first request wakes them. |
 

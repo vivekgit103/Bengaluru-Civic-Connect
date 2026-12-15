@@ -4,7 +4,7 @@ const User = require('../models/User');
 const asyncHandler = require('../utils/asyncHandler');
 const { ROLES } = require('../config/constants');
 const {
-  isSmtpConfigured,
+  isEmailConfigured,
   sendPasswordResetEmail,
 } = require('../utils/emailService');
 const { verifyGoogleIdToken } = require('../utils/googleAuth');
@@ -332,9 +332,9 @@ const googleDemoLogin = asyncHandler(async (req, res) => {
  */
 const forgotPassword = asyncHandler(async (req, res) => {
   const email = req.body.email.trim().toLowerCase();
-  const smtpConfigured = isSmtpConfigured();
+  const emailConfigured = isEmailConfigured();
 
-  if (!smtpConfigured && process.env.NODE_ENV === 'production') {
+  if (!emailConfigured && process.env.NODE_ENV === 'production') {
     return res.status(503).json({
       success: false,
       message: 'Email delivery is not configured. Please contact the administrator.',
@@ -362,7 +362,7 @@ const forgotPassword = asyncHandler(async (req, res) => {
     }
   );
 
-  if (smtpConfigured) {
+  if (emailConfigured) {
     const sent = await sendPasswordResetEmail({
       to: user.email,
       name: user.name,
@@ -391,7 +391,7 @@ const forgotPassword = asyncHandler(async (req, res) => {
     });
   }
 
-  // Local development / demo fallback when SMTP is not configured.
+  // Local development / demo fallback when email delivery is not configured.
   console.log(`[Password Reset] Reset code for ${user.email}: ${code}`);
 
   return res.json({

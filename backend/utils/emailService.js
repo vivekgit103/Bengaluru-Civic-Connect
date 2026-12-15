@@ -13,12 +13,56 @@ const isSmtpConfigured = () => {
 };
 
 /**
- * Returns true only when optional email notifications are explicitly enabled and SMTP credentials exist.
+ * Brevo (formerly Sendinblue) delivers over HTTPS, which works on hosts that
+ * block outbound SMTP ports. Preferred whenever BREVO_API_KEY is present.
+ */
+const isBrevoConfigured = () =>
+  Boolean(process.env.BREVO_API_KEY?.trim() && process.env.EMAIL_FROM?.trim());
+
+const isEmailConfigured = () => isBrevoConfigured() || isSmtpConfigured();
+
+/**
+ * Returns true only when optional email notifications are explicitly enabled and an email provider exists.
  */
 const isEmailEnabled = () => {
-  return (
-    process.env.ENABLE_EMAIL_NOTIFICATIONS === 'true' && isSmtpConfigured()
-  );
+  return process.env.ENABLE_EMAIL_NOTIFICATIONS === 'true' && isEmailConfigured();
+};
+
+const parseFromAddress = (value) => {
+  const raw = String(value || '').trim();
+  const match = raw.match(/^(.*?)\s*<([^>]+)>$/);
+  if (match) {
+    return {
+      name: match[1].replace(/^"|"$/g, '').trim() || 'Bengaluru Civic Connect',
+      email: match[2].trim(),
+    };
+  }
+  return { name: 'Bengaluru Civic Connect', email: raw };
+};
+
+const sendViaBrevo = async ({ to, subject, text, html }) => {
+  const from = parseFromAddress(process.env.EMAIL_FROM);
+
+  const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      accept: 'application/json',
+      'api-key': process.env.BREVO_API_KEY.trim(),
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({
+      sender: from,
+      to: [{ email: to }],
+      subject,
+      htmlContent: html || `<p>${text}</p>`,
+      textContent: text,
+    }),
+    signal: AbortSignal.timeout(20000),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Brevo responded with HTTP ${response.status}`);
+  }
 };
 
 const getTransporter = () => {
@@ -62,14 +106,13 @@ const sendEmailNotification = async ({ to, subject, text, html }) => {
   if (!isEmailEnabled() || !to) return false;
 
   try {
+    const payload = { to, subject, text, html: html || `<p>${escapeHtml(text)}</p>` };
+    if (isBrevoConfigured()) {
+      await sendViaBrevo(payload);
+      return true;
+    }
     const transporter = getTransporter();
-    await transporter.sendMail({
-      from: getFromAddress(),
-      to,
-      subject,
-      text,
-      html: html || `<p>${text}</p>`,
-    });
+    await transporter.sendMail({ from: getFromAddress(), ...payload });
     return true;
   } catch (err) {
     console.warn('Email notification failed:', err.message);
@@ -78,7 +121,7 @@ const sendEmailNotification = async ({ to, subject, text, html }) => {
 };
 
 /**
- * Sends a 6-digit password reset code. Returns false when SMTP is not configured or sending fails.
+ * Sends a 6-digit password reset code using the configured email provider.
  */
 const sendPasswordResetEmail = async ({
   to,
@@ -86,7 +129,7 @@ const sendPasswordResetEmail = async ({
   code,
   expiresInMinutes = 10,
 }) => {
-  if (!isSmtpConfigured() || !to) return false;
+  if (!isEmailConfigured() || !to) return false;
 
   const safeName = name || 'Citizen';
   const subject = 'Your Bengaluru Civic Connect password reset code';
@@ -116,14 +159,13 @@ const sendPasswordResetEmail = async ({
   `;
 
   try {
+    const payload = { to, subject, text, html };
+    if (isBrevoConfigured()) {
+      await sendViaBrevo(payload);
+      return true;
+    }
     const transporter = getTransporter();
-    await transporter.sendMail({
-      from: getFromAddress(),
-      to,
-      subject,
-      text,
-      html,
-    });
+    await transporter.sendMail({ from: getFromAddress(), ...payload });
     return true;
   } catch (err) {
     console.warn('Password reset email failed:', err.message);
@@ -132,7 +174,7 @@ const sendPasswordResetEmail = async ({
 };
 
 module.exports = {
-  isSmtpConfigured,
+  isEmailConfigured,
   isEmailEnabled,
   sendEmailNotification,
   sendPasswordResetEmail,
