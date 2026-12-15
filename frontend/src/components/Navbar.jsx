@@ -29,25 +29,26 @@ export default function Navbar() {
   const navLinkClass = ({ isActive }) =>
     `inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition ${
       isActive
-        ? 'bg-civic-50 dark:bg-civic-900/30 text-civic-700 dark:text-civic-300'
-        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100'
+        ? 'bg-red-600/20 text-yellow-300 ring-1 ring-red-500/40'
+        : 'text-slate-300 hover:bg-white/10 hover:text-yellow-200'
     }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-red-800/60 bg-slate-950/95 backdrop-blur">
+      <div className="h-1 w-full bg-gradient-to-r from-red-600 via-yellow-400 to-red-600" />
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           to={isAuthenticated ? getHomeRoute(user.role) : '/'}
           className="flex shrink-0 items-center gap-2.5"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-civic-600 text-white shadow-sm">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-red-600 to-red-700 text-yellow-300 shadow-sm shadow-red-900/40 ring-1 ring-yellow-400/30">
             <MapPin className="h-5 w-5" />
           </div>
           <div>
-            <span className="block whitespace-nowrap text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">
-              Bengaluru Civic Connect
+            <span className="block whitespace-nowrap text-base font-bold tracking-tight text-white">
+              Bengaluru <span className="text-yellow-400">Civic Connect</span>
             </span>
-            <span className="hidden text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:block">
+            <span className="hidden text-[11px] font-medium text-slate-400 sm:block">
               Smart Grievance Redressal Portal
             </span>
           </div>

@@ -25,7 +25,7 @@ export default function App() {
       <BrowserRouter>
         <AuthProvider>
           <NotificationProvider>
-            <div className="flex min-h-screen flex-col bg-slate-50 transition-colors dark:bg-slate-950">
+            <div className="flex min-h-screen flex-col bg-stone-100 transition-colors dark:bg-slate-950">
               <Navbar />
               <main className="flex-1">
                 <Routes>

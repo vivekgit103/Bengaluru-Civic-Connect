@@ -1,4 +1,4 @@
-const nodemailer = require('nodemailer');
+﻿const nodemailer = require('nodemailer');
 
 let cachedTransporter = null;
 
@@ -61,8 +61,10 @@ const sendViaBrevo = async ({ to, subject, text, html }) => {
   });
 
   if (!response.ok) {
-    throw new Error(`Brevo responded with HTTP ${response.status}`);
+    const details = await response.text().catch(() => '');
+    throw new Error(`Brevo responded ${response.status}: ${details.slice(0, 200)}`);
   }
+  return true;
 };
 
 const getTransporter = () => {
@@ -174,6 +176,8 @@ const sendPasswordResetEmail = async ({
 };
 
 module.exports = {
+  isSmtpConfigured,
+  isBrevoConfigured,
   isEmailConfigured,
   isEmailEnabled,
   sendEmailNotification,

@@ -5,14 +5,13 @@ const ThemeContext = createContext(null);
 const STORAGE_KEY = 'bcc-theme';
 
 const getInitialTheme = () => {
-  if (typeof window === 'undefined') return 'light';
+  if (typeof window === 'undefined') return 'dark';
 
   const stored = window.localStorage.getItem(STORAGE_KEY);
   if (stored === 'light' || stored === 'dark') return stored;
 
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches
-    ? 'dark'
-    : 'light';
+  // Default to the branded dark (black/red/yellow) theme.
+  return 'dark';
 };
 
 export function ThemeProvider({ children }) {
@@ -24,20 +23,7 @@ export function ThemeProvider({ children }) {
     root.style.colorScheme = theme;
   }, [theme]);
 
-  // Follow OS preference until the user explicitly chooses a theme.
-  useEffect(() => {
-    const media = window.matchMedia?.('(prefers-color-scheme: dark)');
-    if (!media) return undefined;
-
-    const handleChange = (event) => {
-      if (!window.localStorage.getItem(STORAGE_KEY)) {
-        setTheme(event.matches ? 'dark' : 'light');
-      }
-    };
-
-    media.addEventListener('change', handleChange);
-    return () => media.removeEventListener('change', handleChange);
-  }, []);
+  // Respect explicit user choice only; default stays on the branded dark theme.
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => {
